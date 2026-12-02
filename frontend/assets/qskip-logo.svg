@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 214 76" role="img" aria-labelledby="title desc">
+  <title id="title">QSkip</title>
+  <desc id="desc">QSkip campus canteen pre-order platform</desc>
+  <g fill="none" stroke="#F47721" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 30a23 23 0 0 1 46 0" stroke-width="5"/><path d="M10 34h54" stroke-width="6"/>
+    <path d="M37 3v4M69 12h17M73 22h22M69 31h15" stroke-width="4"/>
+    <circle cx="37" cy="3" r="3" fill="#F47721" stroke="none"/><path d="M40 61l10 8" stroke-width="4"/>
+  </g>
+  <text x="3" y="72" font-family="Inter, Arial, sans-serif" font-size="55" font-weight="800" letter-spacing="-3" fill="#F47721">Q</text>
+  <text x="44" y="72" font-family="Inter, Arial, sans-serif" font-size="55" font-weight="700" letter-spacing="-2" fill="#182335">Skip</text>
+</svg>
