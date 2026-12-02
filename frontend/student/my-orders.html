@@ -1,0 +1,150 @@
+<!-- Student order history and active orders page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+  <header id="navbar"></header>
+
+  <main class="max-w-[1200px] mx-auto px-4 py-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-ink">My Orders</h1>
+        <p class="text-sm text-[#6B665E] mt-0.5">Track order status, respond to counter-offers, and pay once accepted.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="refresh-orders-btn" class="btn btn-outline btn-sm">Refresh</button>
+        <a href="menu.html" class="btn btn-primary btn-sm">+ New Order</a>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="orders-loading" class="card p-5 space-y-3">
+      <div class="skeleton h-8 w-full"></div>
+      <div class="skeleton h-16 w-full"></div>
+      <div class="skeleton h-16 w-full"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="orders-empty" class="hidden card p-10 text-center">
+      <p class="text-base font-medium text-ink">No orders yet</p>
+      <p class="text-sm text-[#6B665E] mt-1">Place your first canteen pre-order from the menu.</p>
+      <a href="menu.html" class="btn btn-primary btn-sm mt-4">Browse Menu</a>
+    </div>
+
+    <!-- Counter-offer Highlight Cards (shown above table when any COUNTER_OFFERED exists) -->
+    <div id="counter-offers-section" class="hidden space-y-3 mb-5"></div>
+
+    <div id="orders-content" class="hidden">
+      <!-- Desktop Table -->
+      <div id="orders-table-wrap" class="hidden md:block table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Items</th>
+              <th>Pickup Slot</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Token &amp; Pickup Code</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Cards -->
+      <div id="orders-mobile-list" class="block md:hidden space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- Payment Modal -->
+  <div id="payment-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pay-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="pay-modal-title" class="modal-title">Complete Payment</h2>
+        <button type="button" id="close-pay-modal-btn" class="toast-close text-lg" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body space-y-4">
+        <div class="p-3 bg-canvas border border-borderline rounded-[4px] flex items-center justify-between text-sm">
+          <div>
+            <div id="pay-order-label" class="font-semibold text-ink">Order #—</div>
+            <div id="pay-slot-label" class="text-xs text-[#6B665E] mt-0.5">Slot: —</div>
+          </div>
+          <div id="pay-amount-label" class="text-base font-semibold text-ink">₹0</div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Select payment method</span>
+          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Payment method">
+            <label class="cursor-pointer">
+              <input type="radio" name="paymentMethod" value="UPI" class="sr-only peer" checked />
+              <div class="px-3 py-2.5 text-center text-xs font-medium border border-borderline rounded-[4px] peer-checked:border-primary peer-checked:bg-[#FDF5EC] peer-checked:font-semibold">
+                UPI
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="paymentMethod" value="Card" class="sr-only peer" />
+              <div class="px-3 py-2.5 text-center text-xs font-medium border border-borderline rounded-[4px] peer-checked:border-primary peer-checked:bg-[#FDF5EC] peer-checked:font-semibold">
+                Card
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="paymentMethod" value="Cash" class="sr-only peer" />
+              <div class="px-3 py-2.5 text-center text-xs font-medium border border-borderline rounded-[4px] peer-checked:border-primary peer-checked:bg-[#FDF5EC] peer-checked:font-semibold">
+                Cash
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="cancel-pay-modal-btn" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="button" id="confirm-pay-btn" class="btn btn-primary btn-sm">Confirm Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/my-orders.js"></script>
+</body>
+</html>

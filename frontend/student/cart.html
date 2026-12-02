@@ -1,0 +1,146 @@
+<!-- Student cart and pre-order checkout page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Cart — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+  <header id="navbar"></header>
+
+  <main class="max-w-[1200px] mx-auto px-4 py-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-ink">My Cart &amp; Slot Selection</h1>
+        <p class="text-sm text-[#6B665E] mt-0.5">Review quantities, check kitchen load, and select a 15-minute pickup window.</p>
+      </div>
+      <a href="menu.html" class="btn btn-outline btn-sm">&larr; Add More Items</a>
+    </div>
+
+    <!-- Loading State -->
+    <div id="cart-loading" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 card p-5 space-y-3">
+        <div class="skeleton h-5 w-1/3"></div>
+        <div class="skeleton h-14 w-full"></div>
+        <div class="skeleton h-14 w-full"></div>
+      </div>
+      <div class="lg:col-span-7 card p-5 space-y-3">
+        <div class="skeleton h-5 w-1/3"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div class="skeleton h-16"></div>
+          <div class="skeleton h-16"></div>
+          <div class="skeleton h-16"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty Cart State -->
+    <div id="cart-empty" class="hidden card p-10 text-center">
+      <p class="text-base font-medium text-ink">Your cart is empty</p>
+      <p class="text-sm text-[#6B665E] mt-1">Browse the canteen menu to add dishes before selecting a pickup slot.</p>
+      <a href="menu.html" class="btn btn-primary btn-sm mt-4">Browse Menu</a>
+    </div>
+
+    <!-- Cart & Slot Picker Content -->
+    <div id="cart-content" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: Cart Items & Load Info -->
+      <section class="lg:col-span-5 space-y-4">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="text-sm font-semibold text-ink">Order Items</h2>
+            <button type="button" id="clear-cart-btn" class="text-xs text-[#A33B33] hover:underline">Clear cart</button>
+          </div>
+          <div id="cart-items-list" class="divide-y divide-borderline"></div>
+          <div class="card-footer space-y-2">
+            <div class="flex items-center justify-between text-xs text-[#6B665E]">
+              <span>Estimated prep time</span>
+              <span id="cart-prep-time" class="font-medium text-ink">0 min</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-[#6B665E]">
+              <span>Total kitchen load</span>
+              <span id="cart-load-units" class="font-medium text-ink">0 units</span>
+            </div>
+            <div class="flex items-center justify-between text-base font-semibold text-ink pt-2 border-t border-borderline">
+              <span>Order Total</span>
+              <span id="cart-total-amount">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-4 bg-[#FCFBE8] border-[#DED454]">
+          <div class="text-xs font-semibold text-ink mb-1">How slot load works</div>
+          <p class="text-xs text-[#6B665E] leading-relaxed">
+            Each dish carries a kitchen load rating. Your selected slot must have enough remaining capacity and start at least 10 minutes from now.
+          </p>
+        </div>
+      </section>
+
+      <!-- Right: 15-min Slot Picker + Place Order -->
+      <section class="lg:col-span-7 card">
+        <div class="card-header flex-wrap">
+          <div>
+            <h2 class="text-sm font-semibold text-ink">Select Pickup Slot (10:00 AM – 5:00 PM)</h2>
+            <p id="slot-clock-note" class="text-xs text-[#6B665E] mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-3">
+            <label for="slot-date" class="text-xs font-medium text-ink">Pickup date</label>
+            <input id="slot-date" type="date" class="input w-auto" />
+            <span class="badge badge-placed">Fastest available highlighted</span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div id="slot-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="card-footer flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-[#6B665E]">
+            Selected slot:
+            <span id="selected-slot-label" class="font-semibold text-ink">None selected</span>
+          </div>
+          <button type="button" id="place-order-btn" class="btn btn-primary" disabled>
+            Place Order
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!-- Manager pickup time slots configuration page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Slots — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+  <header id="navbar"></header>
+
+  <main class="max-w-[1200px] mx-auto px-4 py-6 space-y-5">
+    <!-- Page Header + Date Selector -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-ink">Time Slots &amp; Capacity</h1>
+        <p class="text-sm text-[#6B665E] mt-0.5">Generate 15-minute pickup slots, tune load limits, or close busy windows.</p>
+      </div>
+
+      <div class="form-group w-full sm:w-48">
+        <label class="form-label" for="slots-date-input">Select date</label>
+        <input id="slots-date-input" type="date" class="input" />
+      </div>
+    </div>
+
+    <!-- Generate Slots Form -->
+    <section class="card p-5">
+      <div class="mb-3">
+        <h2 class="text-sm font-semibold text-ink">Generate 15-Minute Slots</h2>
+        <p class="text-xs text-[#6B665E] mt-0.5">Adds missing 15-minute intervals for the selected date without overwriting existing slots.</p>
+      </div>
+
+      <form id="generate-slots-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div class="form-group">
+          <label class="form-label" for="gen-start-time">Start time</label>
+          <input id="gen-start-time" type="time" class="input" value="10:00" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gen-end-time">End time</label>
+          <input id="gen-end-time" type="time" class="input" value="17:00" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gen-step">Step</label>
+          <input id="gen-step" type="text" class="input bg-canvas text-[#6B665E]" value="15 minutes" readonly />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gen-capacity">Default capacity (units)</label>
+          <input id="gen-capacity" type="number" min="1" max="200" class="input" value="20" required />
+        </div>
+
+        <button type="submit" id="gen-slots-btn" class="btn btn-primary w-full">
+          Generate Slots
+        </button>
+      </form>
+    </section>
+
+    <!-- Loading State -->
+    <div id="slots-loading" class="card p-5 space-y-3">
+      <div class="skeleton h-8 w-full"></div>
+      <div class="skeleton h-12 w-full"></div>
+      <div class="skeleton h-12 w-full"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="slots-empty" class="hidden card p-10 text-center">
+      <p class="text-base font-medium text-ink">No slots configured for this date</p>
+      <p class="text-sm text-[#6B665E] mt-1">Use the Generate Slots form above to create 15-minute pickup windows.</p>
+    </div>
+
+    <div id="slots-content" class="hidden">
+      <!-- Desktop Slots Table -->
+      <div id="slots-table-wrap" class="hidden md:block table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Time Window</th>
+              <th>Load Utilization</th>
+              <th>Capacity (units)</th>
+              <th>Active Orders</th>
+              <th>Status</th>
+              <th class="text-right">Open / Close</th>
+            </tr>
+          </thead>
+          <tbody id="slots-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Slot Cards -->
+      <div id="slots-mobile-list" class="block md:hidden space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- Close Slot Confirmation Modal -->
+  <div id="close-slot-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="close-slot-title">
+    <div class="modal max-w-md">
+      <div class="modal-header">
+        <h2 id="close-slot-title" class="modal-title">Close Pickup Slot?</h2>
+        <button type="button" id="x-close-slot-modal" class="toast-close text-lg" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body space-y-2 text-sm text-[#6B665E]">
+        <p id="close-slot-warning" class="text-ink font-medium"></p>
+        <p>
+          Closing this slot will automatically convert its active orders into
+          <span class="font-semibold text-ink">COUNTER_OFFERED</span> with the nearest open pickup slot.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancel-close-slot-btn" class="btn btn-outline btn-sm">Keep Open</button>
+        <button type="button" id="confirm-close-slot-btn" class="btn btn-primary btn-sm">Close &amp; Counter-Offer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/slots.js"></script>
+</body>
+</html>

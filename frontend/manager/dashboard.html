@@ -1,0 +1,166 @@
+<!-- Manager overview dashboard page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manager Dashboard — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+  <header id="navbar"></header>
+
+  <main class="max-w-[1200px] mx-auto px-4 py-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-ink">Canteen Operations Dashboard</h1>
+        <p class="text-sm text-[#6B665E] mt-0.5">Live summary of order pipeline, current pickup window load, and upcoming orders.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="refresh-dashboard-btn" class="btn btn-outline btn-sm">Refresh</button>
+        <a href="orders.html" class="btn btn-primary btn-sm">Manage Orders &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="dashboard-loading" class="space-y-5">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="card p-4 space-y-2"><div class="skeleton h-4 w-20"></div><div class="skeleton h-7 w-12"></div></div>
+        <div class="card p-4 space-y-2"><div class="skeleton h-4 w-20"></div><div class="skeleton h-7 w-12"></div></div>
+        <div class="card p-4 space-y-2"><div class="skeleton h-4 w-20"></div><div class="skeleton h-7 w-12"></div></div>
+        <div class="card p-4 space-y-2"><div class="skeleton h-4 w-24"></div><div class="skeleton h-7 w-12"></div></div>
+        <div class="card p-4 space-y-2 col-span-2 sm:col-span-1"><div class="skeleton h-4 w-24"></div><div class="skeleton h-7 w-20"></div></div>
+      </div>
+      <div class="card p-5 space-y-3"><div class="skeleton h-5 w-48"></div><div class="skeleton h-3 w-full"></div></div>
+      <div class="card p-5 space-y-3"><div class="skeleton h-8 w-full"></div><div class="skeleton h-12 w-full"></div></div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboard-content" class="hidden space-y-6">
+      <!-- 5 Stat Cards -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="card p-4 border-l-[3px] border-l-highlight">
+          <div class="text-xs font-medium text-[#6B665E]">Pending Approval</div>
+          <div id="stat-pending" class="text-2xl font-semibold text-ink mt-1">0</div>
+          <div class="text-[11px] text-[#6B665E] mt-1">Awaiting accept / offer</div>
+        </div>
+
+        <div class="card p-4 border-l-[3px] border-l-secondary">
+          <div class="text-xs font-medium text-[#6B665E]">Preparing</div>
+          <div id="stat-preparing" class="text-2xl font-semibold text-ink mt-1">0</div>
+          <div class="text-[11px] text-[#6B665E] mt-1">Currently in kitchen</div>
+        </div>
+
+        <div class="card p-4 border-l-[3px] border-l-success">
+          <div class="text-xs font-medium text-[#6B665E]">Ready for Pickup</div>
+          <div id="stat-ready" class="text-2xl font-semibold text-ink mt-1">0</div>
+          <div class="text-[11px] text-[#6B665E] mt-1">Waiting at counter</div>
+        </div>
+
+        <div class="card p-4 border-l-[3px] border-l-[#D3CEC5]">
+          <div class="text-xs font-medium text-[#6B665E]">Collected Today</div>
+          <div id="stat-collected" class="text-2xl font-semibold text-ink mt-1">0</div>
+          <div class="text-[11px] text-[#6B665E] mt-1">Completed pickups</div>
+        </div>
+
+        <div class="card p-4 border-l-[3px] border-l-primary col-span-2 sm:col-span-1">
+          <div class="text-xs font-medium text-[#6B665E]">Total Sales Today</div>
+          <div id="stat-sales" class="text-2xl font-semibold text-ink mt-1">₹0</div>
+          <div class="text-[11px] text-[#6B665E] mt-1">Confirmed paid orders</div>
+        </div>
+      </section>
+
+      <!-- Current Slot Load Bar -->
+      <section class="card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-ink">Current Slot Load</h2>
+            <p id="current-slot-window" class="text-xs text-[#6B665E] mt-0.5">—</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="current-slot-status"></span>
+            <span id="current-slot-units" class="text-sm font-semibold text-ink">0 / 0 units</span>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="current-slot-bar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-[#6B665E] mt-2">
+          <span id="current-slot-pct">0% capacity utilized</span>
+          <a href="slots.html" class="font-medium text-ink underline decoration-primary underline-offset-4 hover:text-primary">
+            Configure time slots &rarr;
+          </a>
+        </div>
+      </section>
+
+      <!-- Next 5 Upcoming Orders -->
+      <section class="card overflow-hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="text-sm font-semibold text-ink">Next 5 Upcoming Orders</h2>
+            <p class="text-xs text-[#6B665E] mt-0.5">Ordered by earliest pickup slot.</p>
+          </div>
+          <a href="orders.html" class="btn btn-outline btn-sm">View All Orders</a>
+        </div>
+
+        <div id="upcoming-empty" class="hidden p-8 text-center text-sm text-[#6B665E]">
+          No upcoming active orders right now.
+        </div>
+
+        <div id="upcoming-table-wrap" class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Token / Order</th>
+                <th>Student</th>
+                <th>Slot</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="upcoming-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

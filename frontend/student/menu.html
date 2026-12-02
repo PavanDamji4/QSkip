@@ -1,0 +1,131 @@
+<!-- Student menu browsing page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink pb-24">
+  <header id="navbar"></header>
+
+  <main class="max-w-[1200px] mx-auto px-4 py-6">
+    <!-- Page Header + Search -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-ink">Canteen Menu</h1>
+        <p class="text-sm text-[#6B665E] mt-0.5">Select items to pre-order and pick your pickup slot in cart.</p>
+      </div>
+
+      <div class="w-full sm:w-64">
+        <label class="sr-only" for="menu-search">Search dishes</label>
+        <input
+          id="menu-search"
+          type="search"
+          class="input"
+          placeholder="Search dishes..."
+        />
+      </div>
+    </div>
+
+    <!-- Category Filter Chips -->
+    <div id="category-chips" class="flex items-center gap-2 overflow-x-auto pb-2 mb-5" role="tablist" aria-label="Menu categories">
+      <div class="skeleton h-8 w-16"></div>
+      <div class="skeleton h-8 w-24"></div>
+      <div class="skeleton h-8 w-28"></div>
+      <div class="skeleton h-8 w-24"></div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="menu-loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="card p-4 space-y-3">
+        <div class="skeleton h-4 w-20"></div>
+        <div class="skeleton h-5 w-3/4"></div>
+        <div class="skeleton h-4 w-1/2"></div>
+        <div class="skeleton h-8 w-full mt-2"></div>
+      </div>
+      <div class="card p-4 space-y-3">
+        <div class="skeleton h-4 w-20"></div>
+        <div class="skeleton h-5 w-2/3"></div>
+        <div class="skeleton h-4 w-1/2"></div>
+        <div class="skeleton h-8 w-full mt-2"></div>
+      </div>
+      <div class="card p-4 space-y-3 hidden lg:block">
+        <div class="skeleton h-4 w-20"></div>
+        <div class="skeleton h-5 w-3/4"></div>
+        <div class="skeleton h-4 w-1/2"></div>
+        <div class="skeleton h-8 w-full mt-2"></div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="menu-empty" class="hidden card p-8 text-center">
+      <p class="text-sm font-medium text-ink">No matching dishes found.</p>
+      <p class="text-xs text-[#6B665E] mt-1">Try switching the category filter or clearing your search.</p>
+      <button type="button" id="reset-filters-btn" class="btn btn-outline btn-sm mt-4">Show all items</button>
+    </div>
+
+    <!-- Menu Grid -->
+    <div id="menu-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </main>
+
+  <!-- Sticky Mini Cart Summary -->
+  <div
+    id="sticky-cart-bar"
+    class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-borderline shadow-[0_-2px_8px_rgba(43,43,43,0.06)]"
+  >
+    <div class="max-w-[1200px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div class="text-sm font-semibold text-ink">
+          <span id="mini-cart-count">0 items</span>
+          <span class="mx-1.5 text-[#9A948B]">|</span>
+          <span id="mini-cart-total">₹0</span>
+        </div>
+        <div class="text-xs text-[#6B665E]">
+          Kitchen load: <span id="mini-cart-load" class="font-medium text-ink">0 units</span>
+        </div>
+      </div>
+
+      <a href="cart.html" class="btn btn-primary btn-sm">
+        Proceed to Cart &rarr;
+      </a>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/menu.js"></script>
+</body>
+</html>

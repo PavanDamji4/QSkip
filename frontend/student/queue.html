@@ -1,0 +1,125 @@
+<!-- Student live pickup queue display page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Queue — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+  <header id="navbar"></header>
+
+  <main class="max-w-[1200px] mx-auto px-4 py-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-ink">Live Pickup Queue</h1>
+        <p class="text-sm text-[#6B665E] mt-0.5">Anonymous token status board for your pickup slot.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="badge badge-accepted">
+          <span class="status-dot"></span>
+          Auto-refresh: 5s
+        </span>
+        <button type="button" id="refresh-queue-btn" class="btn btn-outline btn-sm">Refresh</button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="queue-loading" class="space-y-4">
+      <div class="skeleton h-20 w-full"></div>
+      <div class="card p-5 space-y-2">
+        <div class="skeleton h-10 w-full"></div>
+        <div class="skeleton h-10 w-full"></div>
+        <div class="skeleton h-10 w-full"></div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="queue-empty" class="hidden card p-10 text-center">
+      <p class="text-base font-medium text-ink">No active token in the queue</p>
+      <p class="text-sm text-[#6B665E] mt-1">Once an accepted order is paid, your token and live queue position appear here.</p>
+      <div class="flex justify-center gap-2 mt-4">
+        <a href="my-orders.html" class="btn btn-outline btn-sm">Check My Orders</a>
+        <a href="menu.html" class="btn btn-primary btn-sm">Browse Menu</a>
+      </div>
+    </div>
+
+    <!-- Active Queue View -->
+    <div id="queue-content" class="hidden space-y-5">
+      <!-- Optional selector if student has multiple active paid orders -->
+      <div id="queue-order-switcher" class="hidden flex items-center gap-2 flex-wrap"></div>
+
+      <!-- Highlighted Summary Box -->
+      <section class="card border-primary bg-[#FDF5EC] p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-medium uppercase tracking-wide text-[#6B665E]" id="queue-slot-heading">
+              Pickup window: —
+            </div>
+            <div id="queue-highlight-summary" class="text-base sm:text-lg font-semibold text-ink mt-1">
+              Your token: #— | Orders ahead: 0 | Expected ready during this pickup window
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div id="queue-your-status"></div>
+            <div class="px-3 py-1.5 bg-white border border-borderline rounded-[4px] text-xs">
+              Pickup Code: <span id="queue-pickup-code" class="font-mono font-semibold text-ink">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Anonymous Token Queue Table -->
+      <section class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token Number</th>
+              <th>Status</th>
+              <th class="text-right">Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="queue-table-body"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/queue.js"></script>
+</body>
+</html>

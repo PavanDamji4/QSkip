@@ -1,0 +1,135 @@
+<!-- Manager sales and DBMS analytics reports page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+  <header id="navbar"></header>
+
+  <main class="max-w-[1200px] mx-auto px-4 py-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-ink">Sales &amp; Item Reports</h1>
+        <p class="text-sm text-[#6B665E] mt-0.5">Daily revenue breakdown and most ordered canteen dishes.</p>
+      </div>
+      <button type="button" id="refresh-reports-btn" class="btn btn-outline btn-sm">Refresh</button>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="reports-loading" class="space-y-5">
+      <div class="card p-5"><div class="skeleton h-64 w-full"></div></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card p-5 space-y-2"><div class="skeleton h-8 w-full"></div><div class="skeleton h-32 w-full"></div></div>
+        <div class="card p-5 space-y-2"><div class="skeleton h-8 w-full"></div><div class="skeleton h-32 w-full"></div></div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="reports-empty" class="hidden card p-10 text-center">
+      <p class="text-base font-medium text-ink">No report data available</p>
+      <p class="text-sm text-[#6B665E] mt-1">Sales analytics will appear once orders are recorded.</p>
+    </div>
+
+    <!-- Reports Content -->
+    <div id="reports-content" class="hidden space-y-6">
+      <!-- Bar Chart Card -->
+      <section class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-semibold text-ink">Daily Revenue (₹)</h2>
+            <p class="text-xs text-[#6B665E] mt-0.5">Last 7 days revenue performance</p>
+          </div>
+          <span class="badge badge-preparing">7-Day Summary</span>
+        </div>
+        <div class="relative h-64 sm:h-72 w-full">
+          <canvas id="daily-sales-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Two Tables Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <!-- Daily Sales Table -->
+        <section class="card overflow-hidden">
+          <div class="card-header">
+            <h2 class="text-sm font-semibold text-ink">Daily Sales</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Orders</th>
+                  <th>Collected</th>
+                  <th>Cancelled / No-show</th>
+                  <th class="text-right">Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="daily-sales-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Most Ordered Items Table -->
+        <section class="card overflow-hidden">
+          <div class="card-header">
+            <h2 class="text-sm font-semibold text-ink">Most Ordered Items</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Dish</th>
+                  <th>Category</th>
+                  <th>Units Sold</th>
+                  <th class="text-right">Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="top-items-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>

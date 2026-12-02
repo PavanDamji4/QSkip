@@ -1,0 +1,218 @@
+<!-- Login page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink flex flex-col justify-center py-8 px-4 sm:px-6">
+  <main class="w-full max-w-4xl mx-auto">
+    <div class="card overflow-hidden">
+      <div class="h-1 w-full bg-primary"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12">
+        <!-- Left Brand & Info Panel -->
+        <section class="md:col-span-5 bg-[#F6F3ED] border-b md:border-b-0 md:border-r border-borderline p-6 sm:p-8 flex flex-col justify-between gap-8">
+          <div>
+            <div class="flex items-center gap-2.5 mb-6">
+              <img src="assets/qskip-logo.svg" alt="QSkip" class="qskip-logo qskip-logo-large" />
+              <div>
+                <div class="text-xs text-[#6B665E]">Pre-Order Management System</div>
+              </div>
+            </div>
+
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-ink mb-2">
+              Skip the counter rush between lectures.
+            </h1>
+            <p class="text-sm text-[#6B665E] leading-relaxed">
+              Browse live canteen availability, reserve a pickup slot, and track your order token in real time.
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-borderline">
+            <div class="flex items-start gap-2.5">
+              <span class="status-dot mt-1.5 text-primary"></span>
+              <div>
+                <div class="text-xs font-semibold text-ink">Slot-Based Ordering</div>
+                <div class="text-xs text-[#6B665E]">Pick an available 15-minute window before you walk in.</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="status-dot mt-1.5 text-secondary"></span>
+              <div>
+                <div class="text-xs font-semibold text-ink">Live Queue &amp; Status</div>
+                <div class="text-xs text-[#6B665E]">Follow every stage from placement to ready-for-pickup.</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="status-dot mt-1.5 text-success"></span>
+              <div>
+                <div class="text-xs font-semibold text-ink">Manager Control</div>
+                <div class="text-xs text-[#6B665E]">Manage orders, counter-offers, menu stock, and daily reports.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Login Form Panel -->
+        <section class="md:col-span-7 p-6 sm:p-8 bg-white">
+          <div class="mb-6">
+            <h2 class="text-lg font-semibold text-ink">Sign in to your account</h2>
+            <p class="text-xs text-[#6B665E] mt-1">Choose your role and enter your credentials below.</p>
+          </div>
+
+          <form id="login-form" class="space-y-4" novalidate>
+            <!-- Role Selector -->
+            <div class="form-group">
+              <label class="form-label" for="login-role">Login as</label>
+              <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Login role">
+                <button
+                  type="button"
+                  data-role-btn="student"
+                  class="role-toggle-btn flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium border border-primary bg-[#FDF5EC] text-ink rounded-[4px] transition-colors"
+                  aria-pressed="true"
+                >
+                  <span class="status-dot text-primary"></span>
+                  Student
+                </button>
+                <button
+                  type="button"
+                  data-role-btn="manager"
+                  class="role-toggle-btn flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium border border-borderline bg-white text-[#6B665E] rounded-[4px] hover:bg-canvas transition-colors"
+                  aria-pressed="false"
+                >
+                  <span class="status-dot text-[#9A948B]"></span>
+                  Canteen Manager
+                </button>
+              </div>
+              <input type="hidden" id="login-role" name="role" value="student" />
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label class="form-label" for="login-email">Email address</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                class="input"
+                placeholder="student@canteen.com"
+                autocomplete="email"
+                required
+              />
+              <span id="login-email-error" class="form-error"></span>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+              <div class="flex items-center justify-between">
+                <label class="form-label" for="login-password">Password</label>
+                <button
+                  type="button"
+                  id="toggle-password-btn"
+                  class="text-xs text-[#6B665E] hover:text-ink underline-offset-2 hover:underline"
+                >
+                  Show
+                </button>
+              </div>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                class="input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <span id="login-password-error" class="form-error"></span>
+            </div>
+
+            <!-- Form-level Error -->
+            <div
+              id="login-form-alert"
+              class="hidden px-3 py-2 text-xs border border-[#E3C6C3] bg-[#FAF1F0] text-[#A33B33] rounded-[4px]"
+              role="alert"
+            ></div>
+
+            <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">
+              Sign In
+            </button>
+          </form>
+
+          <!-- Mock Demo Helper (visible only in USE_MOCK mode) -->
+          <div id="mock-credentials-box" class="hidden mt-5 p-3 bg-canvas border border-borderline rounded-[4px]">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-[#6B665E]">
+                Demo Credentials (Mock Mode)
+              </span>
+              <span class="badge badge-placed">MOCK</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                id="fill-student-btn"
+                class="btn btn-outline btn-sm justify-start text-left font-normal"
+              >
+                <span class="font-medium">Student:</span>
+                <span class="text-[#6B665E] truncate">student@canteen.com</span>
+              </button>
+              <button
+                type="button"
+                id="fill-manager-btn"
+                class="btn btn-outline btn-sm justify-start text-left font-normal"
+              >
+                <span class="font-medium">Manager:</span>
+                <span class="text-[#6B665E] truncate">manager@canteen.com</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-borderline flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B665E]">
+            <span>New student on campus?</span>
+            <a href="register.html" class="font-medium text-ink underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">
+              Create student account
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

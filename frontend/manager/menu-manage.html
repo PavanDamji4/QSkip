@@ -1,0 +1,168 @@
+<!-- Manager menu items CRUD page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Menu — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+  <header id="navbar"></header>
+
+  <main class="max-w-[1200px] mx-auto px-4 py-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-ink">Manage Menu</h1>
+        <p class="text-sm text-[#6B665E] mt-0.5">Add, edit, delete dishes, and toggle real-time item availability.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="menu-cat-filter">Filter category</label>
+        <select id="menu-cat-filter" class="select w-44">
+          <option value="ALL">All Categories</option>
+        </select>
+        <button type="button" id="add-item-btn" class="btn btn-primary btn-sm">+ Add Item</button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="mgr-menu-loading" class="card p-5 space-y-3">
+      <div class="skeleton h-8 w-full"></div>
+      <div class="skeleton h-12 w-full"></div>
+      <div class="skeleton h-12 w-full"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="mgr-menu-empty" class="hidden card p-10 text-center">
+      <p class="text-base font-medium text-ink">No menu items found</p>
+      <p class="text-sm text-[#6B665E] mt-1">Add a dish or switch the category filter.</p>
+      <button type="button" id="empty-add-item-btn" class="btn btn-primary btn-sm mt-4">+ Add Item</button>
+    </div>
+
+    <div id="mgr-menu-content" class="hidden">
+      <!-- Desktop Menu Table -->
+      <div id="mgr-menu-table-wrap" class="hidden md:block table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Item Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Prep Time</th>
+              <th>Load Units</th>
+              <th>Availability</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="mgr-menu-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Menu Cards -->
+      <div id="mgr-menu-mobile-list" class="block md:hidden space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- Add / Edit Item Modal -->
+  <div id="item-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="item-modal-title" class="modal-title">Add Menu Item</h2>
+        <button type="button" id="close-item-modal-btn" class="toast-close text-lg" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="item-form" class="modal-body space-y-3.5" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="item-name-input">Item name</label>
+          <input id="item-name-input" type="text" class="input" placeholder="e.g. Paneer Tikka Roll" required />
+          <span id="item-name-error" class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="item-category-input">Category</label>
+          <select id="item-category-input" class="select" required></select>
+          <span id="item-category-error" class="form-error"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="form-group">
+            <label class="form-label" for="item-price-input">Price (₹)</label>
+            <input id="item-price-input" type="number" min="1" step="1" class="input" placeholder="50" required />
+            <span id="item-price-error" class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="item-prep-input">Prep (min)</label>
+            <input id="item-prep-input" type="number" min="1" max="60" step="1" class="input" placeholder="5" required />
+            <span id="item-prep-error" class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="item-load-input">Load units</label>
+            <input id="item-load-input" type="number" min="1" max="10" step="1" class="input" placeholder="1" required />
+            <span id="item-load-error" class="form-error"></span>
+          </div>
+        </div>
+
+        <div class="modal-footer -mx-5 -mb-5 mt-4">
+          <button type="button" id="cancel-item-modal-btn" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" id="save-item-btn" class="btn btn-primary btn-sm">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal max-w-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title" class="modal-title">Delete Menu Item</h2>
+        <button type="button" id="close-delete-modal-btn" class="toast-close text-lg" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body text-sm text-[#6B665E]">
+        Remove <strong id="delete-item-name" class="text-ink">this item</strong> from the canteen menu?
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancel-delete-btn" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="button" id="confirm-delete-btn" class="btn btn-danger btn-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/menu-manage.js"></script>
+</body>
+</html>

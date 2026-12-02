@@ -1,0 +1,183 @@
+<!-- Student registration page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink flex flex-col justify-center py-8 px-4 sm:px-6">
+  <main class="w-full max-w-4xl mx-auto">
+    <div class="card overflow-hidden">
+      <div class="h-1 w-full bg-secondary"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12">
+        <!-- Left Brand & Info Panel -->
+        <section class="md:col-span-5 bg-[#F6F3ED] border-b md:border-b-0 md:border-r border-borderline p-6 sm:p-8 flex flex-col justify-between gap-8">
+          <div>
+            <div class="flex items-center gap-2.5 mb-6">
+              <img src="assets/qskip-logo.svg" alt="QSkip" class="qskip-logo qskip-logo-large" />
+              <div>
+                <div class="text-xs text-[#6B665E]">Student Onboarding</div>
+              </div>
+            </div>
+
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-ink mb-2">
+              Create your student account.
+            </h1>
+            <p class="text-sm text-[#6B665E] leading-relaxed">
+              Register once with your campus email and phone number to pre-order meals and receive pickup alerts.
+            </p>
+          </div>
+
+          <div class="p-3.5 bg-white border border-borderline rounded-[4px] space-y-2">
+            <div class="text-xs font-semibold text-ink">Before you register</div>
+            <ul class="text-xs text-[#6B665E] space-y-1.5 list-disc pl-4">
+              <li>Use your active college or personal email address.</li>
+              <li>Provide a valid 10-digit mobile number for order updates.</li>
+              <li>Manager accounts are provisioned by canteen administration.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Right Registration Form Panel -->
+        <section class="md:col-span-7 p-6 sm:p-8 bg-white">
+          <div class="mb-5">
+            <h2 class="text-lg font-semibold text-ink">Student registration</h2>
+            <p class="text-xs text-[#6B665E] mt-1">All fields are required.</p>
+          </div>
+
+          <form id="register-form" class="space-y-3.5" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Full name</label>
+              <input
+                id="reg-name"
+                name="name"
+                type="text"
+                class="input"
+                placeholder="e.g. Aarav Sharma"
+                autocomplete="name"
+                required
+              />
+              <span id="reg-name-error" class="form-error"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="form-group">
+                <label class="form-label" for="reg-email">Email address</label>
+                <input
+                  id="reg-email"
+                  name="email"
+                  type="email"
+                  class="input"
+                  placeholder="you@college.edu"
+                  autocomplete="email"
+                  required
+                />
+                <span id="reg-email-error" class="form-error"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reg-phone">Phone number</label>
+                <input
+                  id="reg-phone"
+                  name="phone"
+                  type="tel"
+                  class="input"
+                  placeholder="10-digit mobile number"
+                  autocomplete="tel"
+                  required
+                />
+                <span id="reg-phone-error" class="form-error"></span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="form-group">
+                <label class="form-label" for="reg-password">Password</label>
+                <input
+                  id="reg-password"
+                  name="password"
+                  type="password"
+                  class="input"
+                  placeholder="Minimum 6 characters"
+                  autocomplete="new-password"
+                  required
+                />
+                <span id="reg-password-error" class="form-error"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reg-confirm-password">Confirm password</label>
+                <input
+                  id="reg-confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  class="input"
+                  placeholder="Re-enter password"
+                  autocomplete="new-password"
+                  required
+                />
+                <span id="reg-confirm-password-error" class="form-error"></span>
+              </div>
+            </div>
+
+            <div
+              id="register-form-alert"
+              class="hidden px-3 py-2 text-xs border border-[#E3C6C3] bg-[#FAF1F0] text-[#A33B33] rounded-[4px]"
+              role="alert"
+            ></div>
+
+            <button type="submit" id="register-submit-btn" class="btn btn-primary btn-block mt-1">
+              Create Student Account
+            </button>
+          </form>
+
+          <div class="mt-6 pt-4 border-t border-borderline flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B665E]">
+            <span>Already have an account?</span>
+            <a href="login.html" class="font-medium text-ink underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">
+              Back to Sign In
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>

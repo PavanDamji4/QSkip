@@ -1,0 +1,186 @@
+<!-- Manager incoming orders queue page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Orders — QSkip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E89951',
+            secondary: '#ECB65F',
+            highlight: '#F0E76F',
+            success: '#A5CF83',
+            ink: '#2B2B2B',
+            canvas: '#FAF8F5',
+            borderline: '#E5E1DA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '4px',
+            sm: '2px',
+            md: '4px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+  <header id="navbar"></header>
+
+  <main class="max-w-[1200px] mx-auto px-4 py-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-ink">Orders Queue</h1>
+        <p class="text-sm text-[#6B665E] mt-0.5">Sorted by pickup slot time, then created time. Manage approvals, counter-offers, prep, and collection.</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="sr-only" for="order-status-filter">Filter by status</label>
+        <select id="order-status-filter" class="select w-48">
+          <option value="ALL">All Statuses</option>
+          <option value="PLACED">PLACED</option>
+          <option value="COUNTER_OFFERED">COUNTER_OFFERED</option>
+          <option value="ACCEPTED">ACCEPTED</option>
+          <option value="PAID">PAID</option>
+          <option value="PREPARING">PREPARING</option>
+          <option value="READY">READY</option>
+          <option value="COLLECTED">COLLECTED</option>
+          <option value="REJECTED">REJECTED</option>
+          <option value="CANCELLED">CANCELLED</option>
+          <option value="NO_SHOW">NO_SHOW</option>
+        </select>
+        <button type="button" id="refresh-manager-orders-btn" class="btn btn-outline btn-sm">Refresh</button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="mgr-orders-loading" class="card p-5 space-y-3">
+      <div class="skeleton h-8 w-full"></div>
+      <div class="skeleton h-14 w-full"></div>
+      <div class="skeleton h-14 w-full"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="mgr-orders-empty" class="hidden card p-10 text-center">
+      <p class="text-base font-medium text-ink">No orders match this filter</p>
+      <p class="text-sm text-[#6B665E] mt-1">Try switching the status dropdown back to All Statuses.</p>
+    </div>
+
+    <div id="mgr-orders-content" class="hidden">
+      <!-- Desktop Orders Table -->
+      <div id="mgr-orders-table-wrap" class="hidden md:block table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Token / Order ID</th>
+              <th>Student</th>
+              <th>Slot</th>
+              <th>Items Summary</th>
+              <th>Load</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="mgr-orders-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Order Cards -->
+      <div id="mgr-orders-mobile-list" class="block md:hidden space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- Counter-Offer Modal -->
+  <div id="counter-offer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="co-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="co-modal-title" class="modal-title">Send Counter-Offer</h2>
+        <button type="button" id="close-co-modal-btn" class="toast-close text-lg" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="counter-offer-form" class="modal-body space-y-4">
+        <div class="p-3 bg-canvas border border-borderline rounded-[4px] text-xs space-y-1">
+          <div id="co-order-meta" class="font-semibold text-ink">Order #—</div>
+          <div id="co-current-slot" class="text-[#6B665E]">Requested slot: —</div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Select nearest available slot</span>
+          <div id="co-slots-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto"></div>
+          <span id="co-slot-error" class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="co-message-input">Message to student</label>
+          <textarea
+            id="co-message-input"
+            rows="3"
+            class="textarea"
+            placeholder="e.g. Current slot is at full capacity. Can we prepare this for 1:45 PM?"
+          ></textarea>
+        </div>
+
+        <div class="modal-footer -mx-5 -mb-5 mt-4">
+          <button type="button" id="cancel-co-modal-btn" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" id="send-co-btn" class="btn btn-primary btn-sm">Send Counter-Offer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pickup Code Verification Modal (Mark Collected) -->
+  <div id="collect-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="collect-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="collect-modal-title" class="modal-title">Verify Pickup Code</h2>
+        <button type="button" id="close-collect-modal-btn" class="toast-close text-lg" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="collect-form" class="modal-body space-y-4">
+        <div class="p-3 bg-canvas border border-borderline rounded-[4px] text-xs space-y-1">
+          <div id="collect-order-meta" class="font-semibold text-ink">Token #— (Order #—)</div>
+          <div id="collect-mock-hint" class="hidden text-[#6B665E]"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="collect-code-input">4-Digit Pickup Code</label>
+          <input
+            id="collect-code-input"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            class="input font-mono text-base tracking-widest"
+            placeholder="e.g. 3142"
+            autocomplete="off"
+          />
+          <span id="collect-code-error" class="form-error"></span>
+        </div>
+
+        <div class="modal-footer -mx-5 -mb-5 mt-4">
+          <button type="button" id="cancel-collect-modal-btn" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" id="confirm-collect-btn" class="btn btn-primary btn-sm">Verify &amp; Mark Collected</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="js/orders.js"></script>
+</body>
+</html>
