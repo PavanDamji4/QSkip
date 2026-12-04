@@ -1,7 +1,3 @@
--- Canteen Pre-Order System: queries for the DBMS demonstration
--- Run after schema.sql, procedures_triggers_views.sql, and seed.sql.
--- These SELECT statements are read-only. The final CALL block creates a real
--- order; run it only once with an available student, menu item, and future slot.
 
 USE canteen_db;
 
